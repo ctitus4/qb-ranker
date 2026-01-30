@@ -73,14 +73,27 @@ if "pairs" not in st.session_state:
     st.session_state.pairs = list(itertools.combinations(st.session_state.ratings.keys(), 2))
     random.shuffle(st.session_state.pairs)
 
-if "current_pair" not in st.session_state:
-    st.session_state.current_pair = st.session_state.pairs.pop()
+# Track index instead of popping (prevents regeneration issues)
+if "pair_index" not in st.session_state:
+    st.session_state.pair_index = 0
+
+def get_current_pair():
+    if st.session_state.pair_index >= len(st.session_state.pairs):
+        return None
+    return st.session_state.pairs[st.session_state.pair_index]
+
+st.session_state.current_pair = get_current_pair()
+
 
 # -----------------------
 # UI
 # -----------------------
 st.title("🏈 QB Rankings")
 st.write("Tap the QB you prefer")
+
+if st.session_state.current_pair is None:
+    st.success("All matchups completed!")
+    st.stop()
 
 qb_a, qb_b = st.session_state.current_pair
 
@@ -96,7 +109,7 @@ with col1:
         st.session_state.ratings[qb_a] = new_a
         st.session_state.ratings[qb_b] = new_b
         save_qbs(st.session_state.ratings)
-        st.session_state.current_pair = st.session_state.pairs.pop() if st.session_state.pairs else None
+        st.session_state.pair_index += 1 if st.session_state.pairs else None
         st.experimental_rerun()
 
 with col2:
@@ -109,7 +122,7 @@ with col2:
         st.session_state.ratings[qb_a] = new_a
         st.session_state.ratings[qb_b] = new_b
         save_qbs(st.session_state.ratings)
-        st.session_state.current_pair = st.session_state.pairs.pop() if st.session_state.pairs else None
+        st.session_state.pair_index += 1 if st.session_state.pairs else None
         st.experimental_rerun()
 
 # -----------------------
